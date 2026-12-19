@@ -11,6 +11,15 @@ object Logic {
         5 to "vendredi", 6 to "samedi", 7 to "dimanche"
     )
 
+    /**
+     * Génère la ligne des 2h hebdomadaires.
+     * La date écrite est TOUJOURS la date d'entrée au travail (le samedi).
+     * - Nuit + samedi travaillé : samedi [date] de 04h00 a 06h00 (les 2h sont prises dimanche matin, mais la date reste samedi)
+     * - Nuit + samedi repos : samedi [date] de 20h00 a 22h00 (le dimanche)
+     * - Après-midi + travaillé : samedi [date] de 20h00 a 22h00
+     * - Après-midi + repos : samedi [date] de 12h00 a 14h00 (le dimanche)
+     * - Matin : rien (manuel)
+     */
     fun ligne2hHebdo(poste: String, samediTravaille: Boolean, samedi: LocalDate): String? {
         val dateStr = samedi.format(fmtAffichage)
         return when (poste) {
