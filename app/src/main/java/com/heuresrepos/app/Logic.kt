@@ -13,25 +13,39 @@ object Logic {
 
     /**
      * Génère la ligne des 2h hebdomadaires.
-     * La date écrite est TOUJOURS la date d'entrée au travail (le samedi).
-     * - Nuit + samedi travaillé : samedi [date] de 04h00 a 06h00 (les 2h sont prises dimanche matin, mais la date reste samedi)
-     * - Nuit + samedi repos : samedi [date] de 20h00 a 22h00 (le dimanche)
-     * - Après-midi + travaillé : samedi [date] de 20h00 a 22h00
-     * - Après-midi + repos : samedi [date] de 12h00 a 14h00 (le dimanche)
-     * - Matin : rien (manuel)
+     * @param poste "Matin", "Nuit", "ApresMidi"
+     * @param samediTravaille true = travaille le samedi, false = samedi repos
+     * @param samedi Date du samedi de la semaine concernée
      */
     fun ligne2hHebdo(poste: String, samediTravaille: Boolean, samedi: LocalDate): String? {
-        val dateStr = samedi.format(fmtAffichage)
+        val dateSamedi = samedi.format(fmtAffichage)
+        val dimanche = samedi.plusDays(1)
+        val dateDimanche = dimanche.format(fmtAffichage)
+
         return when (poste) {
-            "Matin" -> null
-            "Nuit" -> if (samediTravaille)
-                "samedi $dateStr de 04h00 a 06h00"
-            else
-                "samedi $dateStr de 20h00 a 22h00"
-            "ApresMidi" -> if (samediTravaille)
-                "samedi $dateStr de 20h00 a 22h00"
-            else
-                "samedi $dateStr de 12h00 a 14h00"
+            "Matin" -> null  // jamais auto (manuel)
+
+            "Nuit" -> {
+                if (samediTravaille) {
+                    // Entrée samedi soir 22h, les 2h dimanche matin 04h-06h
+                    // Date de la ligne = date d'entrée = samedi
+                    "samedi $dateSamedi de 04h00 a 06h00"
+                } else {
+                    // Samedi repos → travail dimanche 14h-22h → 2h dimanche 20h-22h
+                    "dimanche $dateDimanche de 20h00 a 22h00"
+                }
+            }
+
+            "ApresMidi" -> {
+                if (samediTravaille) {
+                    // Entrée samedi 14h, 2h samedi 20h-22h
+                    "samedi $dateSamedi de 20h00 a 22h00"
+                } else {
+                    // Samedi repos → 2h dimanche 12h-14h
+                    "dimanche $dateDimanche de 12h00 a 14h00"
+                }
+            }
+
             else -> null
         }
     }
