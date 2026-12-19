@@ -1,5 +1,6 @@
 package com.heuresrepos.app.ui
 
+import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -18,13 +19,31 @@ import com.heuresrepos.app.FileManager
 @Composable
 fun HistoryScreen(nav: NavController) {
     val ctx = LocalContext.current
-    var lignes by remember { mutableStateOf(FileManager.lire(ctx)) }
+    var lignes by remember { mutableStateOf(listOf<String>()) }
     var selection by remember { mutableStateOf(setOf<Int>()) }
     var modeSelection by remember { mutableStateOf(false) }
 
+    LaunchedEffect(Unit) {
+        lignes = FileManager.lire(ctx)
+    }
+
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Historique", fontSize = 22.sp, color = Cyan)
-        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Historique (${lignes.size})", fontSize = 22.sp, color = Cyan)
+            TextButton(onClick = {
+                val texte = lignes.joinToString("\n")
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, texte)
+                }
+                ctx.startActivity(Intent.createChooser(intent, "Partager les heures"))
+            }) { Text("📤 Partager", color = Vert) }
+        }
+        Spacer(Modifier.height(8.dp))
+
+        if (lignes.isEmpty()) {
+            Text("Aucune heure enregistrée", color = Texte2)
+        }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             lignes.forEachIndexed { index, ligne ->
