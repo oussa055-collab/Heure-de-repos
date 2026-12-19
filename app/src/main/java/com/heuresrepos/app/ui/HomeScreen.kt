@@ -6,7 +6,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -15,7 +14,9 @@ import androidx.navigation.NavController
 import com.heuresrepos.app.DataStore
 import com.heuresrepos.app.FileManager
 import com.heuresrepos.app.Logic
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 
 @Composable
 fun HomeScreen(nav: NavController) {
@@ -27,7 +28,11 @@ fun HomeScreen(nav: NavController) {
     var message by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
-        config = ds.getConfig()
+        val today = LocalDate.now()
+        val nextSaturday = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY))
+        val newConfig = ds.getConfig().copy(prochainSamedi = nextSaturday.toString())
+        ds.saveConfig(newConfig)
+        config = newConfig
         totalHeures = FileManager.totalHeures(ctx)
         lignes = FileManager.lire(ctx)
     }
