@@ -1,6 +1,8 @@
 package com.heuresrepos.app.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -19,33 +21,57 @@ fun HomeScreen(nav: NavController) {
     val ds = DataStore(ctx)
     var config by remember { mutableStateOf(ds.getConfig()) }
     var totalHeures by remember { mutableStateOf(FileManager.totalHeures(ctx)) }
+    var lignes by remember { mutableStateOf(FileManager.lire(ctx)) }
 
     LaunchedEffect(Unit) {
         config = ds.getConfig()
         totalHeures = FileManager.totalHeures(ctx)
+        lignes = FileManager.lire(ctx)
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(
+        Modifier.fillMaxSize().padding(16.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
         Text("Heures Repos", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Texte)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
 
         Text("Poste actuel", color = Texte2, fontSize = 14.sp)
-        Text(config.posteActuel, fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Cyan)
-        Spacer(Modifier.height(16.dp))
+        Text(config.posteActuel, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Cyan)
+        Spacer(Modifier.height(12.dp))
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             Column {
                 Text("Total heures", color = Texte2)
-                Text("$totalHeures h", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Vert)
+                Text("$totalHeures h", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Vert)
             }
             Column {
                 Text("Équivalent jours", color = Texte2)
                 Text("${totalHeures / config.heuresParJour} jours",
-                    fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Vert)
+                    fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Vert)
             }
         }
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(20.dp))
+
+        // 📋 Aperçu des heures enregistrées
+        Text("Dernières heures enregistrées", color = Cyan, fontSize = 16.sp,
+            fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        if (lignes.isEmpty()) {
+            Text("Aucune heure enregistrée pour l'instant", color = Texte2, fontSize = 13.sp)
+        } else {
+            lignes.takeLast(10).reversed().forEach { ligne ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                    colors = CardDefaults.cardColors(containerColor = Surface)
+                ) {
+                    Text(ligne, Modifier.padding(10.dp), color = Texte, fontSize = 13.sp)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
 
         BoutonMenu("📋 Historique") { nav.navigate("history") }
         BoutonMenu("⏱ Exceptionnel", Orange) { nav.navigate("exception") }
@@ -53,8 +79,8 @@ fun HomeScreen(nav: NavController) {
         BoutonMenu("⚙ Paramètres") { nav.navigate("settings") }
         BoutonMenu("✍ Saisie manuelle Matin") { nav.navigate("matin") }
 
-        Spacer(Modifier.height(24.dp))
-        Text("Prochain samedi : ${config.prochainSamedi}", color = Texte2, fontSize = 14.sp)
+        Spacer(Modifier.height(16.dp))
+        Text("Prochain samedi : ${config.prochainSamedi}", color = Texte2, fontSize = 13.sp)
     }
 }
 
@@ -62,7 +88,7 @@ fun HomeScreen(nav: NavController) {
 fun BoutonMenu(texte: String, couleur: Color = Surface, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).height(56.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).height(52.dp),
         colors = ButtonDefaults.buttonColors(containerColor = couleur, contentColor = Texte)
-    ) { Text(texte, fontSize = 16.sp) }
+    ) { Text(texte, fontSize = 15.sp) }
 }
