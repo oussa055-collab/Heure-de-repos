@@ -35,7 +35,7 @@ fun ExceptionScreen(nav: NavController) {
 
         Button(onClick = {
             val p = Periode(UUID.randomUUID().toString(), debut, fin, poste)
-            val newList = periodes + p
+            val newList = (periodes + p).toMutableList()
             ds.savePeriodes(newList)
             periodes = newList
         }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -49,7 +49,7 @@ fun ExceptionScreen(nav: NavController) {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text("${p.debut} → ${p.fin} (${p.poste})", Modifier.weight(1f), color = Texte)
                 TextButton(onClick = {
-                    val newList = periodes - p
+                    val newList = (periodes - p).toMutableList()
                     ds.savePeriodes(newList)
                     periodes = newList
                 }) { Text("🗑", color = Rouge) }
